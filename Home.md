@@ -48,3 +48,23 @@ def start_task(self, endpoint: str = "start"):
 
     self.save()
 ```
+
+4. `front.dataset.models`: getting list url of dataset documents files
+AbstractTaskOnDataset.get_task_kwargs() returns formatted list of document using `dataset.documents_for_api()`
+```python
+class Dataset(AbstractDataset):
+    ...
+    def documents_for_api(self) -> List[Dict]:
+        return [doc.to_dict() for doc in self.documents]
+
+class Document:
+    ...
+    def to_dict(self) -> Dict:
+        return {
+            "type": self.dtype,
+            "src": str(self.src), # url of the document to be downloaded by the api
+            "uid": str(self.uid),
+        }
+```
+
+5. [Reception by the API](https://github.com/Aikon-platform/discover-api/wiki#dataset)
