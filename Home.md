@@ -72,3 +72,63 @@ class Document:
 ```
 
 ### 5. [Reception by the API](https://github.com/Aikon-platform/discover-api/wiki#dataset)
+
+### 6. Results reception
+
+The front receives a request from the API to one it the module `TaskWatcherView`, that calls the `receive_notification(data)` method from the task model
+
+```python
+        def receive_notification(self, data: dict):
+            """
+            Called by the API when tasks events happen (@notifying)
+            """
+            event = data["event"]
+            if event == "STARTED":
+                self.status = "PROGRESS"
+                self.save()
+                return
+            elif event == "SUCCESS":
+                self.on_task_success(data)
+            elif event == "ERROR":
+                self.on_task_error(data)
+```
+
+### 7. `front.<task_module>.models` dataset handling within `on_task_success`
+
+```python
+dataset_url = output.get("dataset_url")
+if dataset_url:
+    self.dataset.api_url = dataset_url
+    self.dataset.save()
+```
+
+### 8. `front.datasets.models` crop images (optional) with `apply_cropping`: once `Dataset.get_images()` is called, images are downloaded from the API
+
+```python
+    def get_images(self) -> List[Document]:
+        """
+        Check if images have been extracted, download and extract if needed
+        """
+        if not self._images:
+            self.download_and_extract()
+            self._images = [im for doc in self.documents for im in doc.images]
+        return self._images
+```
+
+`download_from_api` is called by `download_and_extract`
+```python
+    def download_from_api(self, doc_to_extract=None) -> None:
+        if len(doc_to_extract) == 0:
+            return
+
+        api_info = requests.get(self.api_url).json()
+
+        for doc in api_info["documents"]:
+            if doc["uid"] not in doc_to_extract:
+                continue
+            doc_to_extract[doc["uid"]].extract_from_zip(doc["download"])
+            del doc_to_extract[doc["uid"]]
+
+        if doc_to_extract:
+            print(f"Could not extract {doc_to_extract.keys()}")
+```
