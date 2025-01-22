@@ -1,12 +1,14 @@
 # Datasets
 
-1. `front.tasking.forms`: on AbstractTaskOnDatasetForm or AbstractTaskOnCropsForm submission
+### 1. `front.tasking.forms`: on AbstractTaskOnDatasetForm or AbstractTaskOnCropsForm submission
+
 Uploaded zip and pdf are saved inside [`data/datasets`](https://github.com/Aikon-platform/discover-demo/blob/main/front/datasets/models.py#L24)
 ```python
 path_datasets = PathAndRename("datasets/")
 ```
 
-2. `front.tasking.views`: Success of the TaskStartView (task form view)
+### 2. `front.tasking.views`: Success of the TaskStartView (task form view)
+
 The model method `start_task()` corresponding to the triggered task is called before redirection
 ```python
 class TaskStartView(LoginRequiredIfConfProtectedMixin, TaskMixin, CreateView):
@@ -20,7 +22,8 @@ class TaskStartView(LoginRequiredIfConfProtectedMixin, TaskMixin, CreateView):
         return self.object.get_absolute_url()
 ```
 
-3. `front.tasking.forms`: request to the API
+### 3. `front.tasking.forms`: request to the API
+
 ```python
 def start_task(self, endpoint: str = "start"):
     """
@@ -49,7 +52,8 @@ def start_task(self, endpoint: str = "start"):
     self.save()
 ```
 
-4. `front.dataset.models`: getting list url of dataset documents files
+### 4. `front.dataset.models`: getting list url of dataset documents files
+
 AbstractTaskOnDataset.get_task_kwargs() returns formatted list of document using `dataset.documents_for_api()`
 ```python
 class Dataset(AbstractDataset):
@@ -67,4 +71,4 @@ class Document:
         }
 ```
 
-5. [Reception by the API](https://github.com/Aikon-platform/discover-api/wiki#dataset)
+### 5. [Reception by the API](https://github.com/Aikon-platform/discover-api/wiki#dataset)
