@@ -25,6 +25,7 @@ Install is recommended on a machine with Ubuntu >= 20.04 LTS with root access.
 
 You have installed the following packages:
 - [Docker](https://docs.docker.com/engine/install/ubuntu/)
+- [Docker-compose](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-compose-on-ubuntu-20-04)
 - [Python == 3.10](https://tutorpython.com/install-python-3-10-on-ubuntu-22-04)
 - [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
 - [Nginx](https://www.digitalocean.com/community/tutorials/how-to-install-nginx-on-ubuntu-22-04)
