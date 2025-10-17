@@ -11,7 +11,7 @@
 
 1. Install dependencies, configure server user, obtain SSL certificate and key
 2. Clone repository (`git clone git@github.com:Aikon-platform/aikon-demo.git`), create branch dedicated to server
-3. Build application with `bash docker/docker.sh build` (will run `docker/init.sh` on first build)
+3. Build application with `cd docker && bash docker.sh build` (will run `docker/init.sh` on first build)
 
 ## 1️⃣ Machine setup 💻
 When deploying AIKON-demo for the first time, you will need to set up the environment and build the application. 
