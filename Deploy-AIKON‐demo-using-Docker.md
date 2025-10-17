@@ -7,6 +7,12 @@
 > 3. [`docker` setup](#3%EF%B8%8F⃣-docker-setup-)
 > 4. [Troubleshooting](#4%EF%B8%8F⃣-troubleshooting-)
 
+### `TLDR;`
+
+1. Install dependencies, configure server user, obtain SSL certificate and key
+2. Clone repository (`git clone git@github.com:Aikon-platform/aikon-demo.git`), create branch dedicated to server
+3. Build application with `bash docker/docker.sh build` (will run `docker/init.sh` on first build)
+
 ## 1️⃣ Machine setup 💻
 When deploying AIKON-demo for the first time, you will need to set up the environment and build the application. 
 Unfold the following section to display the guide that will walk you through the necessary steps.
@@ -70,9 +76,7 @@ In order to clone the repository, you need to configure the SSH access to GitHub
 
 ### 🏹 External services
 
-**Geonames**: Create a [Geonames](https://www.geonames.org/login) account and activate it.
-
-**Email**: See [Email documentation](../Email-Setup.md) for detailed instructions.
+**Email**: See [Email documentation](https://github.com/Aikon-platform/aikon/wiki/Email-Setup) for detailed instructions.
 </details>
 
 ## 2️⃣ Deploy 🚀
@@ -119,38 +123,9 @@ EOF
 
 After adding this, you can run `gdiff` in your project directory to preview incoming changes.
 
-<h4>Create a backup branch</h4>
+<h4>Backups</h4>
 
-If the changes look reasonable, create a backup branch of your current production code:
-
-```bash
-# Replace <your_prod_branch> with the name of your actual branch name
-PROD_BRANCH=<your_prod_branch_name>
-
-# delete the legacy branch if it already exists
-git branch -d "${PROD_BRANCH}_legacy"
-
-# create a new branch with the current code
-git switch -c "${PROD_BRANCH}_legacy"
-
-# push the backup branch to the remote repository
-git push -u origin "${PROD_BRANCH}_legacy"
-
-# Switch back to main branch
-git switch $PROD_BRANCH
-```
-
-This can be achieved using `bash backup/backup_code.sh` before pulling the latest changes:
-
-```bash
-git pull
-```
-
-<h4>Backup your data</h4>
-
-You can also back up your data (database, mediafiles and annotations): see [Data backup section]() for further instructions.
-
-> **Note**: The code changes won't take effect until you rebuild your Docker containers
+Find [backup scripts](https://github.com/Aikon-platform/aikon/tree/main/front/docker/backup) for data, files and code.
 
 </details>
 
@@ -219,29 +194,8 @@ Once built, few commands might be useful to complete setup of the application:
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py makemigrations
     # run django migrations
     docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py migrate
-   
-    # reindex images of specific witness / digitization / all witnesses
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization -w <witness_id>
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization -d <digitization_id>
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization -a
     ```
-2. Reindex the `json` property of searchable records for the database 
-    ```bash
-    # generate json indexation of witnesses
-    curl -i localhost:$NGINX_PORT/search/json-generation
-    ```
-3. Execute custom commands (defined in `front/app/webapp/management/commands/`):
-    ```bash
-    # clear cache (notably for similar pairs retrieval)
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clear_cache
-    
-    # relaunch the process of digitization conversion (e.g. when a pdf wasn't correctly turn into jpg)
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py reconvert_digitization
-    
-    # make sure regions pairs do not contain duplicates, incorrect image names or swapped regions ids
-    docker exec docker-web-1 /home/aikon/venv/bin/python /home/aikon/app/manage.py clean_regionpairs
-    ```
-4. Access inside Django app container
+2. Access inside Django app container
     ```
     # inside aikon/ directory
     docker exec -it docker-web-1 bash
