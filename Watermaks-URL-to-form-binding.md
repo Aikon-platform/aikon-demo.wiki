@@ -13,7 +13,7 @@ In the `Start a new Watermarks pipeline` ([URL](https://aikon-demo.enpc.fr/water
 ## Examples
 
 ```
-watermarks/start?analysis_type=query&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_type=iiif&dataset_reuse=false&needs_regions=true&watermark_index=Briquet 16k
+/watermarks/start?analysis_type=query&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_type=iiif&dataset_reuse=false&needs_regions=true&watermark_index=Briquet 16k
 ```
 
 ---
