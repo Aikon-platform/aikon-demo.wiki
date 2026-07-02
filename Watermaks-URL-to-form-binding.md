@@ -118,7 +118,7 @@ Here is the general implementation logic.
 
 ---
 
-### URL, Selte, Django 
+### URL, Svelte, Django 
 
 URL-binding requires to synchronize the following:
 
