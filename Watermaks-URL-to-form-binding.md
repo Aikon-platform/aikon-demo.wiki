@@ -110,13 +110,17 @@ Here is the general implementation logic.
 
 ---
 
-### AIKON-demo form workflow
+### URL, Selte, Django 
 
-On form fields where we implement URL binding, the data flow is as follows:
+URL-binding requires to synchronize the following:
 
-1. a Svelte component defines the UI. It sets both front-facing values (displayed to the user) and Django form values (hidden from the user)
-2. the Django form for the field is hidden from the user, but it is used to store the actual data used for processing. Its data is set by the Svelte component (see `front/shared/templaes/demowebsite/dataset_baseform.html`)
-3. Django then validates data (see `taskng/forms/AbstractTaskOnDatasetForm.check_dataset()`) and starts the processing.
+- Svelte component: the UI visible by the user, in which they input form data
+- Django form: hidden from the user, it is synchronized with the Svelte form: when a user inputs a value in the Svelte form, the Django form is modified by Svelte.
+- URL querystring. The URL querystring is 
+    - updated when a user modifies a form value
+    - used on mount to define default form values.
+
+Django side data validation is done in  `taskng/forms/AbstractTaskOnDatasetForm.check_dataset()`.
 
 Below, we present the **Svelte-side implementation of URL-to-form binding**.
 
