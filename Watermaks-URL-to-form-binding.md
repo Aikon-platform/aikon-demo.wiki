@@ -17,8 +17,16 @@ In the `Start a new Watermarks pipeline` ([URL](https://aikon-demo.enpc.fr/water
 
 ### Examples
 
+Find watermarks in document [https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json](https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json) using Watermark index `Briquet 16K` (note that a watermark index named "Briquet 16K" must exist in your AIKON-demo instance):
+
 ```
-/watermarks/start?analysis_type=query&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_type=iiif&dataset_reuse=false&needs_regions=true&watermark_index=Briquet 16k
+/watermarks/start?analysis_type=query&dataset_type=iiif&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_reuse=false&needs_regions=true&watermark_index=Briquet 16k
+```
+
+Create a new index from [https://aikon.enpc.fr/aikon/iiif/wit136_pdf169/manifest.json](https://aikon.enpc.fr/aikon/iiif/wit136_pdf169/manifest.json):
+
+```
+http://localhost:8001/watermarks/start?analysis_type=indexing&dataset_type=iiif&dataset_reuse=false&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit136_pdf169/manifest.json&needs_regions=sketches
 ```
 
 ---
