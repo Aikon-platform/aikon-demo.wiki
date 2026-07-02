@@ -38,6 +38,7 @@ Defines the type of Watermark task to run.
 - Svelte component: `WatermarksForm.svelte`
 - param name: `analysis_type` 
 - param values: `query | indexing | similarity`
+- default: `""`
 
 This form determines which fields will be displayed next.
 
@@ -54,6 +55,7 @@ Allows to select the index to use in the query.
 - Svelte component: `IndexSelect.svelte`
 - param name: `watermark_index`
 - param value: the name of one of the existing watermark indexes (i.e., "Briquet 16k" in the picture below).
+- default: `""`
 
 ![form2](./includes/form2.png)
 
@@ -71,6 +73,7 @@ Reuse a dataset that exists on AIKON-demo instead of creating a new one
 
 - param name: `dataset_reuse`
 - param value: `true | false`
+- default: `false`
 
 #### Select dataset type
 
@@ -78,6 +81,7 @@ If creating a new dataset, the type of dataset to upload.
 
 - param name: `dataset_type`
 - param values: `pdf | iiif | zip | images`
+- default: `pdf`
 
 #### IIIF URLs
 
@@ -104,6 +108,7 @@ Define type of images so that they can be processed correctly.
 - Svelte component: `NeedRegionsToggle.svelte`
 - param name: `needs_regions`
 - param values: `true | false | sketches`
+- default: `true`
 
 ![form4](./includes/form4.png)
 
