@@ -5,7 +5,7 @@ In the `Start a new Watermarks pipeline` ([URL](https://aikon-demo.enpc.fr/water
 ---
 ---
 
-## User documentation
+## USER DOCUMENTATION
 
 ---
 
@@ -102,7 +102,7 @@ Define type of images so that they can be processed correctly.
 ---
 ---
 
-## Technical documentation
+## TECHNICAL DOCUMENTATION
 
 URL-to-form binding is done in the form components themselves. It changes slightly from one component to another depending on how state is managed in each component.
 
