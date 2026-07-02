@@ -3,18 +3,25 @@
 In the `Start a new Watermarks pipeline` ([URL](https://aikon-demo.enpc.fr/watermarks/start)), the forms can be submitted through URL parameters.
 
 ---
+---
 
 ## User documentation
+
+---
 
 ### Introductory notes
 
 -  **avoid using quotes** in URL search params: `url_param=value` is not the same as `url_param="value"`. Generally, usage of quotes is handled, but not always
+
+---
 
 ### Examples
 
 ```
 /watermarks/start?analysis_type=query&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_type=iiif&dataset_reuse=false&needs_regions=true&watermark_index=Briquet 16k
 ```
+
+---
 
 ### What do you want to do ?
 
@@ -28,6 +35,8 @@ This form determines which fields will be displayed next.
 
 ![form1](./includes/form1.png)
 
+---
+
 ### What index do you want to query
 
 Used in image queries (compare a dataset against existing watermark indexes).
@@ -39,6 +48,8 @@ Allows to select the index to use in the query.
 - param value: the name of one of the existing watermark indexes (i.e., "Briquet 16k" in the picture below).
 
 ![form2](./includes/form2.png)
+
+---
 
 ### What is your dataset ?
 
@@ -76,6 +87,8 @@ Note that for other dataset types (PDF, ZIP, images), values cannot be defined f
 
 ![form3](./includes/form3.png)
 
+---
+
 ### What kind of images are in the dataset ?
 
 Define type of images so that they can be processed correctly. 
@@ -87,12 +100,15 @@ Define type of images so that they can be processed correctly.
 ![form4](./includes/form4.png)
 
 ---
+---
 
 ## Technical documentation
 
 URL-to-form binding is done in the form components themselves. It changes slightly from one component to another depending on how state is managed in each component.
 
 Here is the general implementation logic.
+
+---
 
 ### AIKON-demo form workflow
 
@@ -104,6 +120,8 @@ On form fields where we implement URL binding, the data flow is as follows:
 
 Below, we present the **Svelte-side implementation of URL-to-form binding**.
 
+---
+
 ### 0. Data lifecycle overview
 
 Before getting into implementation details, here is how form state evolves:
@@ -114,6 +132,8 @@ Before getting into implementation details, here is how form state evolves:
 2. form values are changed => 
     - update form state 
     - update URL with new values
+
+---
 
 ### 1. Generic functions
 
@@ -167,6 +187,8 @@ export function enforceValue(allowedValues:TPrimitive[], defaultValue:TPrimitive
     }
 }
 ```
+
+---
 
 ### 2. Define basic logic in form components
 
@@ -235,9 +257,23 @@ const updateValue = (newValue: string[][]) => {
 }
 ```
 
+---
+
+### 3. Lifecycle
+
+#### `onMount`
+
+`onMount` defines what happens when the component is first instanciated, at page load, It is here that we read values from URL.
+
+```js
+onMount(() => {
+    value = JSON.parse(field.value);
+    readFromUrlParam();
+});
+```
 #### Lifecycle hooks
 
-Lifecycle hooks sync user-inputted changes to Svelte forms with Django fields and URL values.
+Lifecycle hooks sync user-inputted changes to Svelte forms with Django fields and URL values. These hooks are bound to the templat and happen when a value is added pasted, changed or deleted.
 
 ```js
 // fired when a new item is added
@@ -254,13 +290,13 @@ function onKeydown(e: KeyboardEvent) {
 }
 ```
 
-#### `onMount`
+---
 
-`onMount` defines what happens when the component is first instanciated, at page load, It is here that we read values from URL.
+### Notes
 
-```js
-onMount(() => {
-    value = JSON.parse(field.value);
-    readFromUrlParam();
-});
-```
+This implementation is highly dependent on how state is handled in each Svelte component, which can change quite a bit from one component to the other. 
+To generalize URL-to-form binding, we should switch to Svelte stores and define abstract objects which function as follows:
+
+- have serialization/deserialization formats, from Svelte values to URL and vice versa
+- have a uniform lifecycle. I.e: on mount, load read values from URL params ; otherwise, use defaults ; when the Svelte state changes, auto-update the URL (basically what is aldready done, but more uniform and strict)
+- handle in 1 object the synchronization of Svelte components, Django forms and URL parameters.
