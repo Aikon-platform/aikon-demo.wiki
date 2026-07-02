@@ -114,9 +114,9 @@ Here is the general implementation logic.
 
 URL-binding requires to synchronize the following:
 
-- Svelte component: the UI visible by the user, in which they input form data
-- Django form: hidden from the user, it is synchronized with the Svelte form: when a user inputs a value in the Svelte form, the Django form is modified by Svelte.
-- URL querystring. The URL querystring is 
+- **Svelte component**: the UI visible by the user, in which they input form data
+- **Django form**: hidden from the user, it is synchronized with the Svelte form: when a user inputs a value in the Svelte form, the Django form is modified by Svelte.
+- **URL querystring**. The URL querystring is 
     - updated when a user modifies a form value
     - used on mount to define default form values.
 
@@ -130,10 +130,10 @@ Below, we present the **Svelte-side implementation of URL-to-form binding**.
 
 Before getting into implementation details, here is how form state evolves:
 
-1. page is loaded (`onMount` hook) => 
+1. **page is loaded** (`onMount` hook) => 
     - read data from the URL. Optionnally, validate it. \
     - use it to define form values.
-2. form values are changed => 
+2. **form values are changed** => 
     - update form state 
     - update URL with new values
 
@@ -173,11 +173,11 @@ This function:
 
 #### Validator functions
 
-Form values are usually constrained: they must have a specific datatype or belong to a list of predefined values. For this, in `shared/utils.ts`, we define generic **validator functions**.
+**Form values are usually constrained**: they must have a specific datatype or belong to a list of predefined values. For this, in `shared/utils.ts`, we define generic **validator functions**.
 
 These functions are abstract, and they are **implemented by form components** to fit the values expected by different form fields.
 
-For **lists of predefined values**, `enforceValue` is used. It takes an array of allowed values and a default, and if the new value `currentValue` is invalid, returns the default instead.
+**For lists of predefined values**, `enforceValue` is used. It takes an array of allowed values and a default, and if the new value `currentValue` is invalid, returns the default instead.
 
 ```js
 /** abstract function generating validators: if `currentValue` is not in `allowedValues`, return `defaultValue` */
@@ -213,7 +213,7 @@ interface Props {
 let { field, value = $bindable([]) }: Props = $props();
 ```
 
-#### Define URL parameter
+#### Define URL parameter name
 
 ```js
 const paramName = "iiif_data";
@@ -299,7 +299,7 @@ function onKeydown(e: KeyboardEvent) {
 ### Notes
 
 This implementation is highly dependent on how state is handled in each Svelte component, which can change quite a bit from one component to the other. 
-To generalize URL-to-form binding, we should switch to Svelte stores and define abstract objects which function as follows:
+To generalize URL-to-form binding, **we should switch to Svelte stores and define abstract store objects** which function as follows:
 
 - have serialization/deserialization formats, from Svelte values to URL and vice versa
 - have a uniform lifecycle. I.e: on mount, load read values from URL params ; otherwise, use defaults ; when the Svelte state changes, auto-update the URL (basically what is aldready done, but more uniform and strict)
