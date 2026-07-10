@@ -72,7 +72,7 @@ the `similarity/` module for example.
 similarity/
 ├── migrations/  # all Django database migrations are here
 ├── templates    # all Django HTML templates are here
-├── admin.py     # registers the module (connects it to the main Django app)
+├── admin.py     # registers the module for admins
 ├── apps.py      # define the Django `similarity` app
 ├── forms.py     # Django forms for this app
 ├── __init__.py  
