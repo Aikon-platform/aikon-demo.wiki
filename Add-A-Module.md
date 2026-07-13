@@ -173,7 +173,7 @@ class SimilarityStart(SimilarityMixin.Start):
 
 HTML templates for each form are found in 
 `$MODULE_NAME/templates/$MODULE_NAME/`.  Typically, a module contains
-`start.html` and `results.html`.
+`start.html` (extension of the base form to launch the task) and `results.html` (where results will be displayed after task completion).
 
 ### Svelte
 
