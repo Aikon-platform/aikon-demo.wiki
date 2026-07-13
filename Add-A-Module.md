@@ -82,6 +82,17 @@ urlpatterns = [
 
 ## Define a view
 
+- `task_view_set` (in `tasking.views`) is a decorator that creates
+    Create/Cancel/Delete and other management views for a given task
+    - for example, it adds the `Start` task which is a `TaskStartView`,
+        responsible for starting a task on the API side.
+- `SimilarityMixin` defines available views for similarity tasks thanks to
+    `task_view_set`.
+- `SimilarityMixin.form_class` associates `SimilarityMixin` to the relevant
+    Django form
+- `SimilarityStart` inerits from `SimilarityMixin.Start`: it defines a view to
+    start a task. 
+
 ```py
 from tasking.views import task_view_set
 
@@ -115,6 +126,57 @@ class SimilarityStart(SimilarityMixin.Start):
 
 ## Define a form
 
+Django forms map a Django Model (= database table) to an HTML form. It allows
+to create/update/delete database rows from an HTML form.
+
 ```py
-# TODO
+class SimilarityForm(AbstractTaskOnCropsForm):
+    """Form for creating similarity analysis tasks."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        available_algos = [
+            algo
+            for algo in SimilarityAlgorithm
+            if algo.name in list(AVAILABLE_SIMILARITY_ALGORITHMS.keys())
+        ]
+
+        self.fields["algorithm"].choices += [
+            (algo.name, algo.config.display_name) for algo in available_algos
+        ]
+
+        self.algorithm_forms = {
+            algo.name: algo.config.form_class(prefix=f"{algo.name}_", *args)
+            for algo in available_algos
+        }
+        for name, form in self.algorithm_forms.items():
+            for field_name, field in form.fields.items():
+                full_field_name = f"{name}_{field_name}"
+                self.fields[full_field_name] = field
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        algorithm = self.cleaned_data["algorithm"]
+
+        parameters = {
+            name: self.cleaned_data[f"{algorithm}_{name}"]
+            for name in self.algorithm_forms[algorithm].fields
+        }
+        parameters["algorithm"] = algorithm
+
+        # ...
+
+        if parameters.get("use_transpositions"):
+            parameters["transpositions"] = ["none", "rot90", "rot270", "hflip", "vflip"]
+
+        instance.parameters = parameters
+
+        if commit:
+            instance.save()
+
+        return instance
 ```
+
+
+
