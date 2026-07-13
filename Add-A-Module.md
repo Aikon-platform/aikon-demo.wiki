@@ -208,7 +208,9 @@ import SimilarityApp from "./SimilarityApp/components/SimilarityApp.svelte";
 Since `DemoTools` is added to the `window` object, it can be accessed directly
 without importing it: 
 
-```js
+```html
+<!-- similarity/templates/similarity/results.js -->
+
 <div class="widen">
     <div id="matches" class="matches-viewer"></div>
 </div>
