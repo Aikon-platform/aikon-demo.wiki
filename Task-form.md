@@ -60,7 +60,7 @@ class RegionsForm(AbstractTaskOnDatasetForm):
 
 ---
 
-## Define a Mixin form the task
+## Define a Mixin for the task
 
 Mixins bundle together different things:
 - a task class (=a Django model, as seen above). In the example below, `SimilarityMixin.model`.
