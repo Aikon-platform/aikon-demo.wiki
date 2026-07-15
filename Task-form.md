@@ -137,10 +137,14 @@ class RegionsForm(AbstractTaskOnDatasetForm):
  
 ## Custom CSS classes
  
-`form_field.html` picks the right include (`checkbox.html`, `select.html`, `radio.html`, `file.html`, `input.html`…) based on the widget type. To attach CSS classes to the html (for JS manipulation), pass an `extra-class` attr on the widget:
+To attach CSS classes to the html fields (for JS manipulation), pass an `extra-class` attr on the widget:
  
 ```python
-widget=forms.Select(attrs={"extra-class": "format-zip format-field new-dataset-field"})
+feat_net = forms.ChoiceField(
+    label="Feature Extraction Model",
+    help_text="Select the model to use for feature extraction",
+    widget=forms.Select(attrs={"extra-class": "preprocessing-field"}),
+)
 ```
 
 ## Checklist for a new task app
