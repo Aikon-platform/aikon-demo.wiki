@@ -2,28 +2,78 @@
  
 Frontend form that launches an API task.
  
-## Pick abstract form
- 
+--- 
+
+## Pick an abstract task model
+
+Each task in Django is an object associated to a database table. In Django's ORM, 
+each of these objects is represented by a class subclassing `db.Model`, on which it is possible 
+to perform CRUD operations (create/update/delete/read objects from the database). 
+
+Each specific task (similarity, region extraction...) must subclass one of abstract classes below: 
+
 | The task runs on | Base model | Extra field provided |
 |---|---|---|
 | A dataset of images | `AbstractAPITaskOnDataset("<prefix>")` | `dataset` |
 | Crops (regions extracted from a dataset) | `AbstractAPITaskOnCrops("<prefix>")` | `dataset` + `crops` (FK to `Regions`) |
  
-[`similarity/models.py`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/similarity/models.py)
+For example, the Similarity task subclasses `AbstractAPITaskOnCrops` ([`similarity/models.py`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/similarity/models.py)):
+
 ```python
 from regions.models import AbstractAPITaskOnCrops
  
 class Similarity(AbstractAPITaskOnCrops("similarity")):
     ...
 ```
+
+---
+
+## Task form class
  
+Django forms are handled using classes. They control HTML forms, presented
+below.
+
+The form task for each of your tasks must inherit from `AbstractTaskOnDatasetForm` (it already handles the dataset fields). You can then add your parameters, and pack them into `instance.parameters` in `save()`:
+ 
+[`regions/forms.py`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/regions/forms.py)
+```python
+from tasking.forms import AbstractTaskOnDatasetForm
+ 
+class RegionsForm(AbstractTaskOnDatasetForm):
+    class Meta(AbstractTaskOnDatasetForm.Meta):
+        model = Regions
+        fields = AbstractTaskOnDatasetForm.Meta.fields + ("model",)
+ 
+    model = forms.ChoiceField(choices=[], widget=forms.RadioSelect)
+ 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["model"].choices = Regions.get_available_models()
+ 
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.parameters = {"model": self.cleaned_data["model"]}
+        if commit:
+            instance.save()
+        return instance
+```
+
+---
+
 ## Define a Mixin form the task
+
+Mixins bundle together different things:
+- a task class (=a Django model, as seen above). In the example below, `SimilarityMixin.model`.
+- a form class (which controls an HTML form).(`SimilarityMixin.form_class`)
+- the name of the current Django app/module (`SimilarityMixin.app_name`) 
+- task management, views providing different operations on a task. These views are generated using 
+    the `@task_view_set` decorator on a Mixin
+    (`Start`, `StartFrom`, `Status`, `Progress`, `Cancel`, `List`, `Monitor`…).
  
-The `@task_view_set` decorator on a mixin generates all views (`Start`, `StartFrom`, `Status`, `Progress`, `Cancel`, `List`, `Monitor`…).
- 
-⚠️ Add `task_data = "dataset" to add the dataset subform in the main task form
+⚠️ Add `task_data = "dataset"` to add the dataset subform in the main task form
  
 [`similarity/views.py`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/similarity/views.py#L22)
+
 ```python
 from tasking.views import task_view_set
  
@@ -41,10 +91,14 @@ Override a generated view when needed:
 [`similarity/views.py`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/similarity/views.py#L26)
 ```python
 class SimilarityStart(SimilarityMixin.Start):
-    template_name = "similarity/start.html" # use specific template instead of defaukt one
+    template_name = "similarity/start.html" # use specific template instead of default one
 ```
- 
-## Base templates
+
+View [Add a module](https://github.com/Aikon-platform/aikon-demo/wiki/Add-A-Module) for more details.
+
+---
+
+## Base HTML templates
  
 | File | Role |
 |---|---|
@@ -87,9 +141,14 @@ class SimilarityStart(SimilarityMixin.Start):
 {% include "includes/form/field_group.html" with excluded_fields=excluded_fields|add_to_list:dataset_fields|add_to_list:"name,notify_email" %}
 ```
  
+---
+
 ## Custom start page
  
-Extend `tasking/start.html`, override `form_content`, exclude the fields you render manually:
+To customize a task start form, you can:
+- extend `tasking/start.html`, 
+- override `form_content`, 
+- exclude the fields you render manually
  
 [`similarity/templates/similarity/start.html`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/similarity/templates/similarity/start.html)
 ```django
@@ -107,34 +166,8 @@ Extend `tasking/start.html`, override `form_content`, exclude the fields you ren
     <script>/* if needed */</script>
 {% endblock %}
 ```
- 
-## Task form class
- 
-Inherit from `AbstractTaskOnDatasetForm` (it already handles the dataset fields), add your parameters, and pack them into `instance.parameters` in `save()`:
- 
-[`regions/forms.py`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/regions/forms.py)
-```python
-from tasking.forms import AbstractTaskOnDatasetForm
- 
-class RegionsForm(AbstractTaskOnDatasetForm):
-    class Meta(AbstractTaskOnDatasetForm.Meta):
-        model = Regions
-        fields = AbstractTaskOnDatasetForm.Meta.fields + ("model",)
- 
-    model = forms.ChoiceField(choices=[], widget=forms.RadioSelect)
- 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["model"].choices = Regions.get_available_models()
- 
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        instance.parameters = {"model": self.cleaned_data["model"]}
-        if commit:
-            instance.save()
-        return instance
-```
- 
+---
+
 ## Custom CSS classes
  
 To attach CSS classes to the html fields (for JS manipulation), pass an `extra-class` attr on the widget:
@@ -146,6 +179,8 @@ feat_net = forms.ChoiceField(
     widget=forms.Select(attrs={"extra-class": "preprocessing-field"}),
 )
 ```
+
+---
 
 ## Checklist for a new task app
  
