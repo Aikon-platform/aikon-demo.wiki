@@ -20,7 +20,7 @@ In the `Start a new Watermarks pipeline` ([URL](https://aikon-demo.enpc.fr/water
 Find watermarks in document [https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json](https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json) using Watermark index `Briquet 16K` (note that a watermark index named "Briquet 16K" must exist in your AIKON-demo instance):
 
 ```
-/watermarks/start?analysis_type=query&dataset_type=iiif&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_reuse=false&needs_regions=true&watermark_index=Briquet 16k
+/watermarks/start?analysis_type=query&dataset_type=iiif&iiif_data=https://aikon.enpc.fr/aikon/iiif/wit135_pdf168/manifest.json&dataset_reuse=false&needs_regions=true&watermark_index=Briquet+16k
 ```
 
 Create a new index from [https://aikon.enpc.fr/aikon/iiif/wit136_pdf169/manifest.json](https://aikon.enpc.fr/aikon/iiif/wit136_pdf169/manifest.json):
@@ -54,7 +54,7 @@ Allows to select the index to use in the query.
 
 - Svelte component: `IndexSelect.svelte`
 - param name: `watermark_index`
-- param value: the name of one of the existing watermark indexes (i.e., "Briquet 16k" in the picture below).
+- param value: the name of one of the existing watermark indexes (i.e., "Briquet+16k" in the picture below).
 - default: `""`
 
 ![form2](./includes/form2.png)
