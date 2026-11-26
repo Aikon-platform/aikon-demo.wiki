@@ -125,7 +125,7 @@ View [Add a module](https://github.com/Aikon-platform/aikon-demo/wiki/Add-A-Modu
 
 `add_to_list` and `remove_from_list` allows to extend lists already defined as variable:
 
-[`shared/templates/demowebsite/dataset_baseform.html`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/shared/templates/demowebsite/dataset_baseform.html)
+[`shared/templates/demowebsite/dataset_baseform.html`](https://github.com/Aikon-platform/aikon-demo/blob/main/front/shared/templates/demowebsite/dataset_baseform.html). About `dataset_baseform`, see [Dataset form documentation](https://github.com/Aikon-platform/aikon-demo/wiki/Dataset-form).
 ```django
 {% include "includes/form/base.html" %}
 
